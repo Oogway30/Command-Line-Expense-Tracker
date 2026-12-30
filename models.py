@@ -1,14 +1,12 @@
 import sqlite3
+from storage import StorageManipulation
 class ExpenseTracker:
-    def initializeDB(self):
-        self.conn = sqlite3.connect("expenses.db")
-        self.cursor = self.conn.cursor()
-        print("successfully connected!")
-    
+    def __init__(self):
+        self.StorageManipulationFuncs = StorageManipulation()
     def showExpenses(self):
-        self.initializeDB()
-        rows = self.cursor.execute("SELECT * FROM expenses").fetchall()
-        self.conn.close()
+        
+        rows = self.StorageManipulationFuncs.getRowsBackend()
+        
         formatedRows = dict()
         for row in rows:
             formatedRows[row[0]] = {
@@ -18,8 +16,9 @@ class ExpenseTracker:
             "date": row[1]
             }
         return formatedRows 
-    #def addExpense(self,expense):
-    #    self.cursor.execute("INSERT INTO expenses (id, created, expense, category, description) VALUES (?,?,?,?,?)", expense)
+    def addExpense(self,id,date,expenseN,category,description):
+       self.StorageManipulationFuncs.addExpenseBackend(id,date,expenseN,category,description)
+       
 def testModels():
     ExpenseTrackerTest = ExpenseTracker()
     print(ExpenseTrackerTest.showExpenses())
