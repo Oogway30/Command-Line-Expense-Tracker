@@ -1,6 +1,7 @@
 import argparse
 import decimal
-import json
+from models import ExpenseTracker
+
 """
 Add and list entries.
 Add filters.
@@ -8,15 +9,8 @@ Add editing and deleting.
 Add summaries.
 Test the storage layer with a temporary database.
 """
-listExpenses = dict()
 
-def add(expense,category,description,date=None):
-    listExpenses[len(listExpenses)] = {
-        "expense": expense,
-        "category": category,
-        "description": description,
-        "date": date
-        }
+
 
 def display_expenses(expenses):
 
@@ -50,20 +44,85 @@ def display_expenses(expenses):
             f"{description:<30}"
         )
 
+
 def main():
-
+    ExpenseTrackerMain = ExpenseTracker()
     parser = argparse.ArgumentParser()
-    subparsers = parser.add_subparsers(help='subcommand help',dest="command")
+    subparsers = parser.add_subparsers(
+        help="Available commands", dest="command", metavar="command"
+    )
 
-    add = subparsers.add_parser("add", help="add a Task")
-    add.add_argument("amount",type=decimal.Decimal)
-    add.add_argument("category", choices=["Food","Transportation","Housing & Utilities","Entertainment & Leisure","Shopping & Personal"])
-    add.add_argument("description")            
-    add.add_argument("-d","--date")
-    
+    addExpense = subparsers.add_parser("add", help="add a Task")
+    addExpense.add_argument(
+        "amount", type=decimal.Decimal, help="Amount of the expense (e.g., 25.50)"
+    )
+    addExpense.add_argument(
+        "category",
+        metavar="category",
+        choices=[
+            "Food",
+            "Transportation",
+            "Housing & Utilities",
+            "Entertainment & Leisure",
+            "Shopping & Personal",
+        ],
+        help="Choose a category: Food, Transportation, Housing & Utilities, Entertainment & Leisure, Shopping & Personal",
+    )
+    addExpense.add_argument(
+        "description", help="Description of the expense (e.g., Weekly groceries)"
+    )
+
+    addExpense.add_argument(
+        "-dt", "--date", help="Date of the expense in YYYY-MM-DD format (optional)"
+    )
+
+    removeExpense = subparsers.add_parser("remove", help="remove an Expense")
+    removeExpense.add_argument("id", type=int, help="ID of the expense to remove")
+
+    listExpenses = subparsers.add_parser("list", help="list Expenses")
+    listExpenses.add_argument(
+        "-c",
+        "--category",
+        choices=[
+            "Food",
+            "Transportation",
+            "Housing & Utilities",
+            "Entertainment & Leisure",
+            "Shopping & Personal",
+        ],
+        help="Filter expenses by category",
+    )
+
+    listExpenses.add_argument(
+        "-sD",
+        "--start_Date", help="Filter expenses from this date (YYYY-MM-DD)"
+    )
+    listExpenses.add_argument(
+        "-eD",
+        "--end_Date", help="Filter expenses up to this date (YYYY-MM-DD)"
+    )
+
+    listExpenses.add_argument(
+        "-sA"
+        "--start_Amount",
+        type=decimal.Decimal,
+        help="Minimum expense amount (e.g., 10.00)",
+    )
+    listExpenses.add_argument(
+        "-eA"
+        "--end_Amount",
+        type=decimal.Decimal,
+        help="Maximum expense amount (e.g., 100.00)",
+    )
+
     args = parser.parse_args()
     if args.command == "add":
-        add(args)
+        ExpenseTrackerMain.addExpense(args)
+
+    if args.command == "list":
+        filters = list(vars(args).values())[1:]
+        ExpenseTrackerMain.showExpenses(filters)
+
 
 if __name__ == "__main__":
     main()
