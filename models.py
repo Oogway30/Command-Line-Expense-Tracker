@@ -18,23 +18,24 @@ class ExpenseTracker:
             "category": category,
             "startDate": startDate,
             "endDate": endDate,
-            "startAmount": startAmount,
-            "endAmount": endAmount,
+            "startAmount": int(startAmount*100) if startAmount != None else startAmount,
+            "endAmount": int(endAmount*100) if endAmount is not None else endAmount,
         }
+        print(filters)
         rows = self.StorageManipulationFuncs.getRowsBackend(filters)
         formatedRows = dict()
         for row in rows:
             formatedRows[row[0]] = {
-                "expense": row[2],
+                "expense": int(row[2]/100),
                 "category": row[3],
                 "description": row[-1],
                 "date": row[1],
             }
         return formatedRows
 
-    def addExpense(self, idMidend, date, expenseN, category, description):
+    def addExpense(self, expenseN, category, description,date):
         self.StorageManipulationFuncs.addExpenseBackend(
-            idMidend, date, expenseN, category, description
+              int(expenseN*100), category, description,date
         )
 
     def removeExpense(self, idMidend):
@@ -53,19 +54,23 @@ class ExpenseTracker:
                 "Shopping & Personal",
             ],
         }
-        if (column != "category" and type(newData) == checkDict[column]) or (
-            column == "category" and newData in checkDict["category"]
-        ):
-            self.StorageManipulationFuncs.editExpenseBackend(idMidend, column, newData)
+        if column in checkDict:
+            if (column != "category" and type(newData) == checkDict[column] and column != "expense") or (
+                column == "category" and newData in checkDict["category"]
+            ): 
+                self.StorageManipulationFuncs.editExpenseBackend(idMidend, column, newData)
+            elif column == "expense":
+                self.StorageManipulationFuncs.editExpenseBackend(idMidend, int(column*100), newData)
+            else:
+                print("Incorrect format of the new Data! Change accordingly.")
         else:
-            print("Incorrect format of the new Data! Change accordingly.")
-
+            print("Invalid column!")
 
 def testModels():
     ExpenseTrackerTest = ExpenseTracker()
     print(
         ExpenseTrackerTest.showExpenses(
-            'Food', None, None, decimal.Decimal('30'), decimal.Decimal('70')
+            'Entertainment & Leisure', None, None, None,45.00
         )
     )
 
